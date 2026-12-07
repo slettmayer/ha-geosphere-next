@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.5
+
+- Fix: a slow or failing GeoSphere API no longer holds up Home Assistant's startup for minutes. While Home Assistant starts, the first data fetches get 30 s in total; past that, the entry is set up again once Home Assistant is running, with the full timeout and retries. Its entities appear a little later in that case. Fixes [#66](https://github.com/slettmayer/ha-geosphere-next/issues/66)
+- Change: a request that is retried after a timeout, connection error or 5xx now logs one line at DEBUG level, so a slow API can be told apart from a flaky one
+
 ## 0.16.4
 
 - Change: the forecast fetches the AROME model run and the ensemble at the same time instead of one after the other, so a stalled request delays a forecast update by about 3 minutes at most rather than 6

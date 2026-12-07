@@ -149,6 +149,12 @@ ENSEMBLE_MAX_FALLBACK_AGE = timedelta(hours=12)
 # cadence and publication lag as the ensemble, so the same bound.
 AROME_MAX_FALLBACK_AGE = timedelta(hours=12)
 
+# Seconds the first refreshes may take while Home Assistant is still starting.
+# Past this, setup is retried once HA is running, without this bound, so a
+# slow API delays only this integration's data instead of the whole startup.
+# HA's bootstrap starts logging "Waiting for integrations" at 60 s.
+STARTUP_SETUP_TIMEOUT = 30
+
 # Stepped precipitation probability, an estimate derived here from the
 # ensemble tp percentiles -- GeoSphere publishes no probability. A percentile
 # above PRECIP_MIN_MM bounds the fraction of wet ensemble members (p10 wet ->
