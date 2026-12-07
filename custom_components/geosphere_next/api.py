@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import logging
 import random
 from datetime import UTC, datetime
 
 import aiohttp
 
 from .models import GeoSphereResponse, ParameterSeries
+
+_LOGGER = logging.getLogger(__name__)
 
 API_BASE_URL = "https://dataset.api.hub.geosphere.at/v1"
 REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=60)
@@ -120,7 +123,7 @@ class GeoSphereApiClient:
         are retried up to `MAX_ATTEMPTS` times with an exponential, jittered
         backoff. The retry lives here rather than in the coordinators so that
         a fault which clears on a later attempt is never *observed* upstream:
-        nothing logs it, nothing falls back, and no entity is blanked for a
+        nothing logs it above DEBUG, nothing falls back, and no entity is blanked for a
         request that was about to succeed. Only the last attempt's failure
         propagates.
 
@@ -145,7 +148,10 @@ class GeoSphereApiClient:
         for attempt in range(1, MAX_ATTEMPTS):
             try:
                 return await self._attempt(url, query, resource_id)
-            except GeoSphereTransientError:
+            except GeoSphereTransientError as err:
+                _LOGGER.debug(
+                    "Retrying %s after attempt %d failed: %s", resource_id, attempt, err
+                )
                 await asyncio.sleep(_backoff_delay(attempt))
         # The final attempt is deliberately outside the loop: its failure is
         # the caller's, and there is no unreachable branch to explain.

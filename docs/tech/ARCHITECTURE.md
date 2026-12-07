@@ -49,6 +49,10 @@ depends only on `condition.py`, `const.py`, and `models.py`).
    coordinator (first refresh), then the current coordinator (which receives the
    forecast coordinator), and optionally the air-quality coordinator. The
    coordinators are stored on `entry.runtime_data` (typed `GeoSphereNextData`).
+   While HA is still starting, these first refreshes together get
+   `STARTUP_SETUP_TIMEOUT` (30 s); past it setup raises `ConfigEntryNotReady`,
+   and HA retries the entry once it is running, without that bound. A slow API
+   then delays this integration's data, not HA's startup.
 2. Each coordinator's `_async_update_data` calls `client.get_timeseries(...)` per
    dataset, which parses GeoJSON into a `GeoSphereResponse`.
 3. Coordinators `_process` / `_merge` responses into `ForecastData`,
@@ -80,9 +84,9 @@ Two layers, and the lower one absorbs most of what the upper one used to see.
 timeouts — up to `MAX_ATTEMPTS` (3) times, waiting `RETRY_BASE_DELAY` doubled
 per attempt and spread by `RETRY_JITTER` in both directions. The retry sits in
 the client rather than the coordinators on purpose: a fault that clears on a
-later attempt is never *observed* upstream, so nothing logs it, nothing falls
-back, and no entity is blanked for a request that was about to succeed. Only
-the final attempt's failure propagates. A 429, every 4xx, and a 200 whose body
+later attempt is never *observed* upstream, so nothing logs it above DEBUG,
+nothing falls back, and no entity is blanked for a request that was about to
+succeed. Only the final attempt's failure propagates. A 429, every 4xx, and a 200 whose body
 is unusable propagate on the first attempt without retry, spending none of the
 budget: the 429 means the request budget is already gone, a 4xx would be
 rejected identically three times, and an unusable body raises

@@ -169,6 +169,28 @@ async def test_server_error_is_retried_until_it_succeeds(
     assert aioclient_mock.call_count == 3
 
 
+async def test_retry_logs_at_debug(
+    aioclient_mock: AiohttpClientMocker,
+    api_session: aiohttp.ClientSession,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A retried request leaves a DEBUG trace, so slow and flaky are told apart."""
+    aioclient_mock.get(
+        AROME_URL,
+        side_effect=response_sequence(
+            mock_response(status=502),
+            mock_response(json=load_fixture("arome.json")),
+        ),
+    )
+    with caplog.at_level("DEBUG", logger=api.__name__):
+        await _fetch(GeoSphereApiClient(api_session))
+
+    retries = [r for r in caplog.records if r.name == api.__name__]
+    assert len(retries) == 1
+    assert retries[0].levelname == "DEBUG"
+    assert "502" in retries[0].getMessage()
+
+
 async def test_server_error_gives_up_after_three_attempts(
     aioclient_mock: AiohttpClientMocker,
     api_session: aiohttp.ClientSession,
