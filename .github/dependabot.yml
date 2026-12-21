@@ -21,3 +21,7 @@ updates:
       python-test-deps:
         patterns:
           - "*"
+    # Follows HA's own pin; bump it together with
+    # pytest-homeassistant-custom-component, not on its own.
+    ignore:
+      - dependency-name: "habluetooth"
