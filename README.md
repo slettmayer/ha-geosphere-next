@@ -1,4 +1,7 @@
-# GeoSphere Austria Next
+# Austria Weather (GeoSphere)
+
+Formerly named **GeoSphere Austria Next**. Only the name changed: the domain
+(`geosphere_next`), entities and settings stay the same.
 
 Home Assistant custom integration for the official
 [GeoSphere Austria Dataset API](https://dataset.api.hub.geosphere.at/v1/docs/) —
@@ -199,10 +202,10 @@ Requires Home Assistant 2025.12.0 or newer. The integration is in the
 
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=slettmayer&repository=ha-geosphere-next&category=integration)
 
-1. In HACS, search for **GeoSphere Austria Next** and download it (or use the
+1. In HACS, search for **Austria Weather (GeoSphere)** and download it (or use the
    button above).
 2. Restart Home Assistant.
-3. Settings → Devices & Services → Add Integration → **GeoSphere Austria Next**.
+3. Settings → Devices & Services → Add Integration → **Austria Weather (GeoSphere)**.
 4. Pick a location (defaults to your home coordinates).
 
 The forecast covers Austria and the surrounding Alpine region (latitude
@@ -213,7 +216,7 @@ values automatically.
 
 ## Options
 
-Settings → Devices & Services → GeoSphere Austria Next → Configure:
+Settings → Devices & Services → Austria Weather (GeoSphere) → Configure:
 
 - **Current conditions update interval** (default 15 min)
 - **Forecast update interval** (default 30 min — the forecast model itself only

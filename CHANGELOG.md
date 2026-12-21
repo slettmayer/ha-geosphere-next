@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.6
+
+- Change: the integration is now called **Austria Weather (GeoSphere)** instead of GeoSphere Austria Next, in HACS and in Home Assistant, so it is easier to find and to tell apart from the core GeoSphere Austria integrations. The domain `geosphere_next`, entities, entity IDs and settings stay the same
+
 ## 0.16.5
 
 - Fix: a slow or failing GeoSphere API no longer holds up Home Assistant's startup for minutes. While Home Assistant starts, the first data fetches get 30 s in total; past that, the entry is set up again once Home Assistant is running, with the full timeout and retries. Its entities appear a little later in that case. Fixes [#66](https://github.com/slettmayer/ha-geosphere-next/issues/66)
