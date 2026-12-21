@@ -1,4 +1,4 @@
-# GeoSphere Austria Next
+# Austria Weather (GeoSphere)
 > Home Assistant custom integration for point weather forecast, current conditions, and optional air quality from the GeoSphere Austria Dataset API.
 
 > **Editing this guide:** `AGENTS.md` is the single source of truth for project context, read by all AI
