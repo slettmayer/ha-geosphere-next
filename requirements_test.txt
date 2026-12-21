@@ -1,2 +1,7 @@
 # Tracks HA core — bump together with .python-version (currently Python 3.14).
 pytest-homeassistant-custom-component==0.13.375
+
+# Not pinned by the package above, so pip takes the newest release, which can
+# drop helpers its pytest plugin patches. Keep it at the version HA's
+# homeassistant/package_constraints.txt pins for the release resolved above.
+habluetooth==7.1.2
