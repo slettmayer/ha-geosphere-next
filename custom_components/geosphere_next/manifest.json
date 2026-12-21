@@ -1,6 +1,6 @@
 {
   "domain": "geosphere_next",
-  "name": "GeoSphere Austria Next",
+  "name": "Austria Weather (GeoSphere)",
   "codeowners": [
     "@slettmayer"
   ],
@@ -10,5 +10,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/slettmayer/ha-geosphere-next/issues",
   "requirements": [],
-  "version": "0.16.5"
+  "version": "0.16.6"
 }

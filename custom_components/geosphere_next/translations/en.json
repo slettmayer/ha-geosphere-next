@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "GeoSphere Austria Next",
+        "title": "Austria Weather (GeoSphere)",
         "description": "Point forecast (C-LAEF, 1 km) and current conditions (INCA nowcast) from the official GeoSphere Austria Dataset API for any location — no weather station required.",
         "data": {
           "name": "Name",

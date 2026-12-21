@@ -1,5 +1,5 @@
 {
-  "name": "GeoSphere Austria Next",
+  "name": "Austria Weather (GeoSphere)",
   "homeassistant": "2025.12.0",
   "zip_release": true,
   "filename": "geosphere_next.zip"
