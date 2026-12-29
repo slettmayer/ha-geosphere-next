@@ -6,10 +6,12 @@ import asyncio
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import (
     TimestampDataUpdateCoordinator,
     UpdateFailed,
@@ -68,6 +70,7 @@ from .const import (
     PRECIPITATION_TYPES,
     PT_NO_PRECIPITATION,
     RATE_LOOKBACK,
+    STORAGE_VERSION,
     SY_CODES,
 )
 from .models import (
@@ -91,6 +94,15 @@ class GeoSphereNextData:
     forecast: GeoSphereForecastCoordinator
     current: GeoSphereCurrentCoordinator
     air_quality: GeoSphereAirQualityCoordinator | None = None
+
+
+def forecast_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
+    """Where the forecast coordinator keeps an entry's held runs on disk."""
+    return Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}")
+
+
+def _run_stamp(run: GeoSphereResponse | None) -> datetime | None:
+    return run.reference_time if run is not None else None
 
 
 def _precipitation_probability(
@@ -139,9 +151,57 @@ class GeoSphereForecastCoordinator(TimestampDataUpdateCoordinator[ForecastData])
         self.longitude: float = config_entry.data[CONF_LONGITUDE]
         self._arome: GeoSphereResponse | None = None
         self._ensemble: GeoSphereResponse | None = None
+        self._store = forecast_store(hass, config_entry.entry_id)
+        # Run stamps (AROME, ensemble) of what the store holds.
+        self._stored_stamps: tuple[datetime | None, datetime | None] = (None, None)
         # `sy` codes outside GeoSphere's table already reported, so a new one
         # warns once rather than on every update for as long as it is served.
         self._unknown_sy_codes: set[int] = set()
+
+    async def _async_setup(self) -> None:
+        """Take up the runs stored before the last restart or reload.
+
+        They become the held runs, so the fallbacks below cover an outage that
+        spans a restart, with the same age bounds. They are only a fallback, so
+        a file that cannot be read, whatever the reason, must not fail setup:
+        the next fetched runs overwrite it.
+        """
+        try:
+            stored = await self._store.async_load()
+            if stored is None:
+                return
+            arome = GeoSphereResponse.from_dict(stored["arome"])
+            ensemble = (
+                GeoSphereResponse.from_dict(stored["ensemble"])
+                if stored["ensemble"] is not None
+                else None
+            )
+        except Exception as err:
+            _LOGGER.warning("Ignoring the stored model runs: %r", err)
+            return
+        self._arome = arome
+        self._ensemble = ensemble
+        self._stored_stamps = self._held_stamps()
+
+    def _held_stamps(self) -> tuple[datetime | None, datetime | None]:
+        return _run_stamp(self._arome), _run_stamp(self._ensemble)
+
+    async def _async_store_runs(self) -> None:
+        """Write the held runs to disk when either is a different run.
+
+        A run is polled several times before the next one is published, and a
+        re-fetch only moves its left edge, so those polls write nothing.
+        """
+        stamps = self._held_stamps()
+        if self._arome is None or stamps == self._stored_stamps:
+            return
+        await self._store.async_save(
+            {
+                "arome": self._arome.as_dict(),
+                "ensemble": self._ensemble.as_dict() if self._ensemble else None,
+            }
+        )
+        self._stored_stamps = stamps
 
     async def _async_update_data(self) -> ForecastData:
         # Concurrent, so a stalled request delays the update by its own retry
@@ -166,6 +226,7 @@ class GeoSphereForecastCoordinator(TimestampDataUpdateCoordinator[ForecastData])
         # Held only once it has produced a forecast, so a response that cannot
         # (no future hours) never replaces a run that still can.
         self._arome = arome
+        await self._async_store_runs()
         return data
 
     def _series_start(self) -> datetime:

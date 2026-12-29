@@ -52,7 +52,9 @@ depends only on `condition.py`, `const.py`, and `models.py`).
    While HA is still starting, these first refreshes together get
    `STARTUP_SETUP_TIMEOUT` (30 s); past it setup raises `ConfigEntryNotReady`,
    and HA retries the entry once it is running, without that bound. A slow API
-   then delays this integration's data, not HA's startup.
+   then delays this integration's data, not HA's startup. That holds for stored
+   runs too: they are served only once the AROME fetch has failed, so an API that
+   hangs through the startup bound delays them to the retry.
 2. Each coordinator's `_async_update_data` calls `client.get_timeseries(...)` per
    dataset, which parses GeoJSON into a `GeoSphereResponse`.
 3. Coordinators `_process` / `_merge` responses into `ForecastData`,
@@ -68,8 +70,10 @@ forecast processing in [../domain/FORECAST.md](../domain/FORECAST.md).
 
 Three `TimestampDataUpdateCoordinator[T]` subclasses, one per dataset shape:
 - `GeoSphereForecastCoordinator[ForecastData]` — AROME + ensemble, both fetched
-  every cycle; holds the last ensemble run on the instance as a bounded
-  fallback for a failed fetch.
+  every cycle; holds the last run of each on the instance as a bounded
+  fallback for a failed fetch. Both are also kept in a HA `Store`
+  (`geosphere_next.<entry_id>`), written when either run changes, loaded in
+  `_async_setup` and deleted with the entry, so the fallback survives a restart.
 - `GeoSphereCurrentCoordinator[CurrentConditions]` — nowcast + INCA + AROME
   fallback; holds a direct reference to the forecast coordinator and caches INCA
   on the instance with a timestamp-based freshness policy.

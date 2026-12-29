@@ -18,6 +18,7 @@ from .coordinator import (
     GeoSphereForecastCoordinator,
     GeoSphereNextConfigEntry,
     GeoSphereNextData,
+    forecast_store,
 )
 from .sensor import AIR_QUALITY_SENSOR_KEYS
 
@@ -73,3 +74,10 @@ async def async_unload_entry(
 ) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(
+    hass: HomeAssistant, entry: GeoSphereNextConfigEntry
+) -> None:
+    """Delete the entry's stored model runs."""
+    await forecast_store(hass, entry.entry_id).async_remove()

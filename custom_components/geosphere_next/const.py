@@ -149,6 +149,9 @@ ENSEMBLE_MAX_FALLBACK_AGE = timedelta(hours=12)
 # cadence and publication lag as the ensemble, so the same bound.
 AROME_MAX_FALLBACK_AGE = timedelta(hours=12)
 
+# Layout version of the stored model runs (see `coordinator.forecast_store`).
+STORAGE_VERSION = 1
+
 # Seconds the first refreshes may take while Home Assistant is still starting.
 # Past this, setup is retried once HA is running, without this bound, so a
 # slow API delays only this integration's data instead of the whole startup.

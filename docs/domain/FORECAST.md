@@ -180,7 +180,8 @@ failure is logged at warning level and `model_run` keeps showing the held run's
 stamp. That fallback is bounded by `AROME_MAX_FALLBACK_AGE` (12 h, the same
 reasoning as the ensemble bound below). Past the bound, or before any run has
 been fetched, the failure raises `UpdateFailed` and the forecast-derived
-sensors go unavailable. A rate limit always raises `UpdateFailed`, so its
+sensors go unavailable. The held AROME and ensemble runs are also stored on
+disk, so both fallbacks, with their bounds, still apply after a restart. A rate limit always raises `UpdateFailed`, so its
 `retry_after` reaches the coordinator.
 Ensemble failure is caught, logged at warning level, and only omits the
 precipitation probability and the ensemble storm signal — it never takes the
