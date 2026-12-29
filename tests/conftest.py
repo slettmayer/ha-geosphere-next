@@ -37,6 +37,12 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 
 
 @pytest.fixture(autouse=True)
+def in_memory_storage(hass_storage):
+    """Keep the stored model runs of every test off the disk."""
+    return
+
+
+@pytest.fixture(autouse=True)
 def instant_backoff(monkeypatch: pytest.MonkeyPatch) -> None:
     """Collapse the API client's retry backoff for the whole suite.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.7
+
+- Fix: the forecast survives a Home Assistant restart during a GeoSphere outage. The last fetched forecast and ensemble runs were held in memory only, so a restart while the API was failing left the weather entity and all sensors unavailable until it answered again. They are now also stored on disk and served after a restart under the same rule as before: while the run is under 12 h old. If the API hangs instead of failing at once, the entities appear a few minutes after startup, once the requests have timed out
+
 ## 0.16.6
 
 - Change: the integration is now called **Austria Weather (GeoSphere)** instead of GeoSphere Austria Next, in HACS and in Home Assistant, so it is easier to find and to tell apart from the core GeoSphere Austria integrations. The domain `geosphere_next`, entities, entity IDs and settings stay the same

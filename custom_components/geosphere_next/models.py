@@ -5,8 +5,9 @@ Kept free of homeassistant imports (see api.py).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
+from typing import Any, Self
 
 
 @dataclass(slots=True)
@@ -39,6 +40,32 @@ class GeoSphereResponse:
         if 0 <= index < len(data):
             return data[index]
         return None
+
+    def as_dict(self) -> dict[str, Any]:
+        """JSON-serializable form, read back by `from_dict`."""
+        return asdict(self) | {
+            "reference_time": (
+                self.reference_time.isoformat() if self.reference_time else None
+            ),
+            "timestamps": [ts.isoformat() for ts in self.timestamps],
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Self:
+        reference_time = data["reference_time"]
+        return cls(
+            **data
+            | {
+                "reference_time": (
+                    datetime.fromisoformat(reference_time) if reference_time else None
+                ),
+                "timestamps": [datetime.fromisoformat(ts) for ts in data["timestamps"]],
+                "parameters": {
+                    name: ParameterSeries(**series)
+                    for name, series in data["parameters"].items()
+                },
+            }
+        )
 
 
 @dataclass(slots=True)
