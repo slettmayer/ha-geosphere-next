@@ -206,3 +206,34 @@ async def test_removing_the_entry_removes_its_stored_runs(
     await hass.config_entries.async_remove(mock_config_entry.entry_id)
 
     assert key not in hass_storage
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [
+        pytest.param({"version": 1, "data": {"arome": {}}}, id="unknown layout"),
+        pytest.param({"version": 99, "data": {}}, id="newer version"),
+    ],
+)
+async def test_unreadable_stored_runs_do_not_block_setup(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    mock_config_entry,
+    mock_api: AiohttpClientMocker,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+    stored: dict[str, Any],
+) -> None:
+    """The stored runs are only a fallback: without them, setup just fetches.
+
+    The fetched runs then replace what could not be read.
+    """
+    freezer.move_to(FROZEN_NOW)
+    key = f"{DOMAIN}.{mock_config_entry.entry_id}"
+    hass_storage[key] = {"minor_version": 1, "key": key, **stored}
+
+    await _setup_then_unload(hass, mock_config_entry)
+
+    assert "Ignoring the stored model runs" in caplog.text
+    assert hass_storage[key]["version"] == 1
+    assert hass_storage[key]["data"]["arome"]["timestamps"]

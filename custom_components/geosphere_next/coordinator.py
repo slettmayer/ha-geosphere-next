@@ -162,14 +162,25 @@ class GeoSphereForecastCoordinator(TimestampDataUpdateCoordinator[ForecastData])
         """Take up the runs stored before the last restart or reload.
 
         They become the held runs, so the fallbacks below cover an outage that
-        spans a restart, with the same age bounds.
+        spans a restart, with the same age bounds. They are only a fallback, so
+        a file that cannot be read, whatever the reason, must not fail setup:
+        the next fetched runs overwrite it.
         """
-        stored = await self._store.async_load()
-        if stored is None:
+        try:
+            stored = await self._store.async_load()
+            if stored is None:
+                return
+            arome = GeoSphereResponse.from_dict(stored["arome"])
+            ensemble = (
+                GeoSphereResponse.from_dict(stored["ensemble"])
+                if stored["ensemble"] is not None
+                else None
+            )
+        except Exception as err:
+            _LOGGER.warning("Ignoring the stored model runs: %r", err)
             return
-        self._arome = GeoSphereResponse.from_dict(stored["arome"])
-        if stored["ensemble"] is not None:
-            self._ensemble = GeoSphereResponse.from_dict(stored["ensemble"])
+        self._arome = arome
+        self._ensemble = ensemble
         self._stored_stamps = self._held_stamps()
 
     def _held_stamps(self) -> tuple[datetime | None, datetime | None]:
